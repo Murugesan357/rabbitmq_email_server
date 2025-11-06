@@ -1,0 +1,29 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"    # RabbitMQ default port
+      - "15672:15672"  # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  producer:
+    build: ./producer_api
+    container_name: producer_api
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./producer_api/.env 
+    depends_on:
+      - rabbitmq
+    restart: on-failure
+
+  consumer:
+    build: ./consumer_worker
+    container_name: consumer_worker
+    env_file:
+      - ./consumer_worker/.env 
+    depends_on:
+      - rabbitmq
